@@ -947,8 +947,10 @@ window.TFT.GameEngine = class GameEngine {
         { speaker: 'Ancient Stone Tablet', role: 'Temple Inscription', portrait: 'assets/portraits/portrait_neera_surprised.png', text: "'Seven Steps carry the rain from heaven to earth: (1) Monsoon Sky, (2) Aravalli Ridge, (3) Roof Catchment, (4) Silt Basin, (5) Stone Conduit, (6) Temple Reservoir, (7) Deep Aquifer.' Ascend the Temple steps to the east sanctuary." }
       ], () => { this._checkSideQuests(); this._saveAndSync(); });
     } else if (obj.kind === 'puzzle') {
+      this.ui.hideAllOverlays();
       this.state = 'puzzle';
       this.input.clearMovement();
+      this._syncTouchControlsUI();
       this.puzzleManager.open(obj.puzzleId, this.progress, (solvedId) => {
         this.progress.puzzles[solvedId] = true;
         this._checkSideQuests();
@@ -1086,7 +1088,15 @@ window.TFT.GameEngine = class GameEngine {
       tutEl.classList.add('hidden');
     } else {
       const keys = ['move', 'jump', 'interact'];
-      document.getElementById('tutorial-text').textContent = window.TFT.t(`tutorials.${keys[this.progress.tutorialStage]}`);
+      const touchTips = {
+        move: 'Drag Left Joystick to walk or push further to sprint; tilt up/down on stairs.',
+        jump: 'Tap ▲ Jump to leap, ⚔/💥 Sword, 🏹 Bow to shoot, and 💨 Dodge to roll.',
+        interact: 'Tap USE (E) or the glowing TAP prompt above to inspect objects & talk.'
+      };
+      const curKey = keys[this.progress.tutorialStage];
+      document.getElementById('tutorial-text').textContent = this._shouldShowTouchControls()
+        ? touchTips[curKey]
+        : window.TFT.t(`tutorials.${curKey}`);
       tutEl.classList.remove('hidden');
       if (this.progress.tutorialStage === 0 && Math.abs(this.player.vx) > 20) this.progress.tutorialStage = 1;
       else if (this.progress.tutorialStage === 1 && !this.player.onGround) this.progress.tutorialStage = 2;

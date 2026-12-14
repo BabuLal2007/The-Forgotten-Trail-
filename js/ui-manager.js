@@ -36,7 +36,20 @@ window.TFT.UIManager = class UIManager {
     document.getElementById('hud-fullscreen-btn')?.addEventListener('click', () => e.toggleFullscreen());
     document.getElementById('menu-fullscreen-btn')?.addEventListener('click', () => e.toggleFullscreen());
     document.getElementById('hud-pause-btn').onclick = () => e.pauseGame();
-    document.getElementById('hud-interact-pill').onclick = () => e.handleInteract();
+    const pillEl = document.getElementById('hud-interact-pill');
+    if (pillEl) {
+      pillEl.addEventListener('pointerdown', (ev) => {
+        if (ev.pointerType === 'touch') {
+          ev.preventDefault();
+          ev.stopPropagation();
+          e.input.touchDetected = true;
+          e.handleInteract();
+        }
+      }, { passive: false });
+      pillEl.onclick = (ev) => {
+        if (ev.detail !== 0 || !e._shouldShowTouchControls()) e.handleInteract();
+      };
+    }
     document.getElementById('hud-btn-sword')?.addEventListener('click', () => {
       if (e.player.switchWeapon('sword')) this.updateHUD();
     });
@@ -75,7 +88,13 @@ window.TFT.UIManager = class UIManager {
     };
     document.getElementById('pause-main-menu').onclick = () => e.returnToMainMenu();
 
-    // Journal, Skills, Map / Inventory / Controls / Credits / Completion
+    // Prevent modal taps from leaking to canvas mouse handlers
+    ['dialogue-overlay', 'cinematic-overlay', 'symbol-modal'].forEach(id => {
+      const ov = document.getElementById(id);
+      if (ov) {
+        ov.addEventListener('pointerdown', (ev) => ev.stopPropagation());
+      }
+    });
     document.getElementById('skills-close-btn')?.addEventListener('click', () => e.closeSubScreen());
     document.getElementById('journal-close-btn').onclick = () => e.closeSubScreen();
     document.querySelectorAll('[data-jtab]').forEach(btn => {
@@ -428,8 +447,11 @@ window.TFT.UIManager = class UIManager {
 
     // Contextual interaction prompt + object usage note
     const pill = document.getElementById('hud-interact-pill');
+    const keyBadge = document.getElementById('hud-interact-key');
     const noteEl = document.getElementById('hud-interact-note');
     const touchInt = document.getElementById('touch-interact');
+    const isTouchUI = e._shouldShowTouchControls();
+    if (keyBadge) keyBadge.textContent = isTouchUI ? 'TAP' : 'E';
     if (e.activeInteractable && e.state === 'playing' && e.settings.interactionIndicators) {
       pill.classList.add('visible');
       document.getElementById('hud-interact-label').textContent = e.activeInteractable.prompt;
@@ -479,8 +501,11 @@ window.TFT.UIManager = class UIManager {
     document.getElementById('dlg-page-count').textContent = `${this.dialogueIdx + 1} / ${this.dialogueLines.length}`;
     document.getElementById('dlg-portrait-img').src = line.portrait || 'assets/portraits/portrait_neera_determined.png';
     document.getElementById('dlg-prev-btn').disabled = this.dialogueIdx === 0;
-    document.getElementById('dlg-next-btn').textContent =
-      this.dialogueIdx === this.dialogueLines.length - 1 ? 'Close [E]' : 'Next [E]';
+    const isTouchUI = this.engine._shouldShowTouchControls();
+    const isLast = this.dialogueIdx === this.dialogueLines.length - 1;
+    document.getElementById('dlg-next-btn').textContent = isTouchUI
+      ? (isLast ? 'Continue ✓' : 'Continue ▶')
+      : (isLast ? 'Close [E]' : 'Next [E]');
 
     const choicesBox = document.getElementById('dlg-choices');
     choicesBox.innerHTML = '';
@@ -527,14 +552,16 @@ window.TFT.UIManager = class UIManager {
       this.engine.state = 'playing';
       if (cb) cb();
       if (this.engine.state === 'playing') {
-        document.getElementById('gameplay-hud').classList.add('active');
+        this.engine._enterPlayingState();
       }
     }
   }
 
   showSymbolDiscovery(symId) {
+    this.hideAllOverlays();
     this.engine.state = 'symbol_modal';
     this.engine.input.clearMovement();
+    this.engine._syncTouchControlsUI();
     document.getElementById('game-toast').classList.remove('show');
     document.getElementById('tutorial-pill').classList.add('hidden');
     const map = {

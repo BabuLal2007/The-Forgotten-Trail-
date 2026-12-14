@@ -48,6 +48,9 @@ window.TFT.GameEngine = class GameEngine {
 
     this._handleResize();
     window.addEventListener('resize', () => this._handleResize());
+    window.addEventListener('orientationchange', () => setTimeout(() => this._handleResize(), 120));
+    document.addEventListener('fullscreenchange', () => this._handleResize());
+    document.addEventListener('webkitfullscreenchange', () => this._handleResize());
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
         this.input.clearMovement();
@@ -264,13 +267,33 @@ window.TFT.GameEngine = class GameEngine {
     this._handleResize();
   }
 
+  toggleFullscreen() {
+    const target = document.getElementById('game-wrapper') || document.documentElement;
+    const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+    try {
+      if (!isFs) {
+        const req = target.requestFullscreen || target.webkitRequestFullscreen;
+        if (req) {
+          Promise.resolve(req.call(target)).catch(() => this.ui.showToast('Fullscreen unsupported or blocked — using full viewport'));
+        } else {
+          this.ui.showToast('Fullscreen unsupported on this browser — using full viewport');
+        }
+      } else {
+        const exit = document.exitFullscreen || document.webkitExitFullscreen;
+        if (exit) Promise.resolve(exit.call(document)).catch(() => {});
+      }
+    } catch {
+      this.ui.showToast('Fullscreen unavailable — using full viewport');
+    }
+  }
+
   _shouldShowTouchControls() {
     const mode = this.settings.touchMode || 'auto';
     if (mode === 'show') return true;
     if (mode === 'hide') return false;
     const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-    const smallViewport = window.innerWidth <= 820;
-    return Boolean((navigator.maxTouchPoints > 0 && coarse) || this.input.touchDetected || smallViewport);
+    const compactViewport = window.innerWidth <= 940 || window.innerHeight <= 520;
+    return Boolean((navigator.maxTouchPoints > 0 && coarse) || this.input.touchDetected || compactViewport);
   }
 
   _syncTouchControlsUI() {

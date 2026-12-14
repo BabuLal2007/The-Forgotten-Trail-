@@ -33,6 +33,8 @@ window.TFT.UIManager = class UIManager {
     document.getElementById('hud-journal-btn').onclick = () => e.openModalFromPlay('journal');
     document.getElementById('hud-map-btn').onclick = () => e.openModalFromPlay('map');
     document.getElementById('hud-inventory-btn').onclick = () => e.openModalFromPlay('inventory');
+    document.getElementById('hud-fullscreen-btn')?.addEventListener('click', () => e.toggleFullscreen());
+    document.getElementById('menu-fullscreen-btn')?.addEventListener('click', () => e.toggleFullscreen());
     document.getElementById('hud-pause-btn').onclick = () => e.pauseGame();
     document.getElementById('hud-interact-pill').onclick = () => e.handleInteract();
     document.getElementById('hud-btn-sword')?.addEventListener('click', () => {

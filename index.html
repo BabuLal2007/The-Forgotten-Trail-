@@ -66,7 +66,10 @@
 
         <div class="menu-footer-meta">
           <span id="menu-save-summary">No saved journey yet</span>
-          <button class="mini-pill" id="menu-lang-toggle" title="Switch English / Hindi">EN / हिं</button>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <button class="mini-pill" id="menu-fullscreen-btn" type="button" title="Toggle Fullscreen">⛶ Fullscreen</button>
+            <button class="mini-pill" id="menu-lang-toggle" type="button" title="Switch English / Hindi">EN / हिं</button>
+          </div>
         </div>
       </div>
     </section>
@@ -152,6 +155,7 @@
           <button class="hud-icon-btn" id="hud-journal-btn" title="Explorer's Journal [J]">📖<span class="btn-lbl">Journal</span></button>
           <button class="hud-icon-btn" id="hud-map-btn" title="World Map [M]">🗺️<span class="btn-lbl">Map</span></button>
           <button class="hud-icon-btn" id="hud-inventory-btn" title="Satchel [I]">🎒<span class="btn-lbl">Satchel</span></button>
+          <button class="hud-icon-btn" id="hud-fullscreen-btn" title="Toggle Fullscreen">⛶<span class="btn-lbl">Full</span></button>
           <button class="hud-icon-btn" id="hud-pause-btn" title="Pause [Esc]">⏸<span class="btn-lbl">Pause</span></button>
         </div>
       </div>
@@ -581,11 +585,22 @@
     </section>
 
     <!-- =====================================================================
-         PORTRAIT ROTATE RECOMMENDATION BANNER (NON-BLOCKING, DISMISSIBLE)
+         PORTRAIT ORIENTATION RECOMMENDATION OVERLAY (WITH ROTATING PHONE ICON)
          ===================================================================== -->
-    <div id="rotate-device-banner" class="hidden" role="status">
-      <span>Best experienced in Landscape — Rotate device for wider view</span>
-      <button id="rotate-dismiss-btn" type="button" aria-label="Dismiss rotate notice">✕</button>
+    <div id="rotate-device-banner" class="hidden" role="status" aria-live="polite">
+      <div class="rotate-card">
+        <svg class="rotate-phone-svg" viewBox="0 0 64 64" width="44" height="44" aria-hidden="true">
+          <rect x="20" y="10" width="24" height="42" rx="4" fill="none" stroke="#e0b45c" stroke-width="3"/>
+          <circle cx="32" cy="46" r="2" fill="#e0b45c"/>
+          <path d="M10 26 A 22 22 0 0 1 28 8" fill="none" stroke="#f3e4c3" stroke-width="2.4" stroke-linecap="round"/>
+          <polyline points="24,5 29,8 25,12" fill="none" stroke="#f3e4c3" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
+        <div class="rotate-copy">
+          <strong>ROTATE YOUR DEVICE</strong>
+          <span>Landscape mode gives the best Aranyagarh combat &amp; exploration view.</span>
+        </div>
+        <button id="rotate-dismiss-btn" class="tft-btn secondary small" type="button" aria-label="Continue in Portrait">Play in Portrait</button>
+      </div>
     </div>
 
     <!-- =====================================================================

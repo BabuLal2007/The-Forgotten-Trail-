@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>The Forgotten Trail — Chapter 01: The Forgotten Village</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231e130c'/%3E%3Cpath d='M32 10 L50 32 L32 54 L14 32 Z' fill='none' stroke='%23e0b45c' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='8' fill='%2356b8c4'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;800&family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="game-wrapper">
+    <canvas id="gameCanvas" aria-label="The Forgotten Trail 2D Game World"></canvas>
+
+    <!-- =====================================================================
+         LOADING SCREEN
+         ===================================================================== -->
+    <section id="loading-screen" class="screen-overlay active" aria-live="polite">
+      <div class="manuscript-card loading-card">
+        <div class="ornament-divider"></div>
+        <h1 class="brand-title">THE FORGOTTEN TRAIL</h1>
+        <p class="brand-subtitle" data-i18n="chapter_subtitle">Chapter 01 — The Forgotten Village of Aranyagarh</p>
+        <div class="loading-bar-wrap">
+          <div class="loading-bar-fill" id="loading-bar-fill"></div>
+        </div>
+        <div class="loading-status-row">
+          <span id="loading-status-text">Preparing Rajasthani archive...</span>
+          <span id="loading-percent">0%</span>
+        </div>
+        <div id="loading-error-box" class="hidden">
+          <p id="loading-error-msg"></p>
+          <button class="tft-btn" id="loading-retry-btn">Retry Loading</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         MAIN MENU (CINEMATIC CANVAS BEHIND)
+         ===================================================================== -->
+    <section id="main-menu" class="screen-overlay" aria-label="Main Menu">
+      <div class="menu-scrim"></div>
+      <div class="menu-layout">
+        <div class="menu-header">
+          <div class="ornament-divider"></div>
+          <h1 class="brand-title main-title">THE FORGOTTEN TRAIL</h1>
+          <p class="brand-subtitle" data-i18n="chapter_subtitle">CHAPTER 01 — THE FORGOTTEN VILLAGE</p>
+          <p class="brand-location" data-i18n="location_tag">Aranyagarh, Rajasthan</p>
+        </div>
+
+        <nav class="menu-nav" aria-label="Main Menu Options">
+          <button class="menu-btn primary" id="menu-new-game" data-i18n="menu_new_game">NEW GAME</button>
+          <button class="menu-btn" id="menu-continue" data-i18n="menu_continue" disabled>CONTINUE</button>
+          <button class="menu-btn" id="menu-settings" data-i18n="menu_settings">SETTINGS</button>
+          <button class="menu-btn" id="menu-controls" data-i18n="menu_controls">CONTROLS</button>
+          <button class="menu-btn" id="menu-credits" data-i18n="menu_credits">CREDITS</button>
+        </nav>
+
+        <div class="menu-footer-meta">
+          <span id="menu-save-summary">No saved journey yet</span>
+          <button class="mini-pill" id="menu-lang-toggle" title="Switch English / Hindi">EN / हिं</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         CINEMATIC OVERLAY (OPENING & ENDING)
+         ===================================================================== -->
+    <section id="cinematic-overlay" class="screen-overlay" aria-live="polite">
+      <div class="letterbox-bar top"></div>
+      <div class="cinematic-caption-box" id="cinematic-caption-box">
+        <div class="cinematic-chapter-tag" id="cinematic-tag">PROLOGUE</div>
+        <h2 class="cinematic-title" id="cinematic-title">ARANYAGARH</h2>
+        <p class="cinematic-text" id="cinematic-text"></p>
+        <div class="cinematic-actions">
+          <button class="tft-btn secondary hidden" id="cinematic-skip-btn" data-i18n="btn_skip">Skip</button>
+          <button class="tft-btn" id="cinematic-next-btn" data-i18n="btn_continue">Continue</button>
+        </div>
+      </div>
+      <div class="letterbox-bar bottom"></div>
+    </section>
+
+    <!-- =====================================================================
+         GAMEPLAY HUD (CLEAN, MINIMAL, TOP-LEFT / TOP-RIGHT / BOTTOM-LEFT / BOTTOM-RIGHT)
+         ===================================================================== -->
+    <header id="gameplay-hud" aria-label="Gameplay HUD">
+      <!-- TOP LEFT: Location, Vitals & Weapon Selector -->
+      <div class="hud-card hud-tl" id="hud-location-card">
+        <div class="hud-eyebrow" data-i18n="hud_location_label">LOCATION</div>
+        <div class="hud-location-name" id="hud-location-name">Level 01 — The Forgotten Village</div>
+        <div class="hud-vitals" id="hud-vitals">
+          <div class="vital-row" title="Health">
+            <span class="vital-tag">HP</span>
+            <div class="vital-track"><div class="vital-fill hp" id="hud-hp-fill" style="width:100%"></div></div>
+            <span class="vital-num" id="hud-hp-text">100</span>
+          </div>
+          <div class="vital-row" title="Combat Energy ([G] Heavy Sword / [X] Water Pulse)">
+            <span class="vital-tag">SP</span>
+            <div class="vital-track"><div class="vital-fill sp" id="hud-sp-fill" style="width:100%"></div></div>
+            <span class="vital-num" id="hud-sp-text">100</span>
+          </div>
+        </div>
+        <div class="hud-weapon-row" id="hud-weapon-row">
+          <button class="weapon-pill active" id="hud-btn-sword" type="button" title="Sword Mode ([1] / Right-Click Combo, [G] Heavy, [V] Block/Parry)">⚔ Sword</button>
+          <button class="weapon-pill" id="hud-btn-bow" type="button" title="Bow Mode ([2] / Left-Click Shoot, [R] Reload, [3/4/5] Arrow)">🏹 <span id="hud-arrows">12/12</span></button>
+          <span class="heavy-tag" id="hud-heavy-tag" title="Heavy Sword / Arrow Type">Heavy [G]</span>
+        </div>
+      </div>
+
+      <!-- TOP CENTER: Boss Health Bar (Shown in Level 06 Sanctum) -->
+      <div class="hud-boss-bar hidden" id="hud-boss-bar" aria-live="polite">
+        <div class="boss-bar-head">
+          <span class="boss-name" id="hud-boss-name">THE FORGOTTEN GUARDIAN</span>
+          <span class="boss-phase" id="hud-boss-phase">PHASE I</span>
+        </div>
+        <div class="boss-track"><div class="boss-fill" id="hud-boss-fill" style="width:100%"></div></div>
+      </div>
+
+      <!-- TOP RIGHT: 3 Water Symbols + Quick Buttons + Pause -->
+      <div class="hud-tr">
+        <div class="hud-card symbol-hud" id="hud-symbols-card" title="Water Symbols Progress">
+          <div class="symbol-hud-meta">
+            <span class="hud-eyebrow" data-i18n="hud_water_symbols">WATER SYMBOLS</span>
+            <span class="symbol-counter" id="hud-symbol-counter">0/3</span>
+          </div>
+          <div class="symbol-slots">
+            <div class="symbol-slot locked" id="hud-sym-0" data-symbol="cloud_catcher" title="Cloud-Catcher">
+              <img src="assets/props/prop_water_symbol_hero.png" alt="Cloud-Catcher" />
+              <span class="slot-lock"></span>
+            </div>
+            <div class="symbol-slot locked" id="hud-sym-1" data-symbol="aravalli_spring" title="Aravalli Spring">
+              <img src="assets/props/prop_collectible_symbol.png" alt="Aravalli Spring" />
+              <span class="slot-lock"></span>
+            </div>
+            <div class="symbol-slot locked" id="hud-sym-2" data-symbol="seven_steps" title="Seven Steps">
+              <img src="assets/props/prop_carved_symbol.png" alt="Seven Steps" />
+              <span class="slot-lock"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-quick-actions">
+          <button class="hud-icon-btn" id="hud-skills-btn" title="Skill Tree &amp; Upgrades [K]">⚡<span class="btn-lbl">Skills</span></button>
+          <button class="hud-icon-btn" id="hud-journal-btn" title="Explorer's Journal [J]">📖<span class="btn-lbl">Journal</span></button>
+          <button class="hud-icon-btn" id="hud-map-btn" title="World Map [M]">🗺️<span class="btn-lbl">Map</span></button>
+          <button class="hud-icon-btn" id="hud-inventory-btn" title="Satchel [I]">🎒<span class="btn-lbl">Satchel</span></button>
+          <button class="hud-icon-btn" id="hud-pause-btn" title="Pause [Esc]">⏸<span class="btn-lbl">Pause</span></button>
+        </div>
+      </div>
+
+      <!-- BOTTOM LEFT: Dynamic Objective -->
+      <div class="hud-card hud-bl" id="hud-objective-card">
+        <div class="hud-eyebrow" data-i18n="hud_objective_label">OBJECTIVE</div>
+        <div class="hud-objective-text" id="hud-objective-text">Explore Neera's home and read the village signpost.</div>
+      </div>
+
+      <!-- BOTTOM RIGHT: Contextual Interaction Indicator + Object Field Note -->
+      <div class="hud-br-wrap">
+        <div class="hud-br" id="hud-interact-pill">
+          <span class="interact-key" id="hud-interact-key">E</span>
+          <span class="interact-label" id="hud-interact-label">Inspect</span>
+        </div>
+        <div class="hud-interact-note hidden" id="hud-interact-note"></div>
+      </div>
+    </header>
+
+    <!-- TUTORIAL BANNER (NON-INTRUSIVE, DISMISSES AUTOMATICALLY) -->
+    <div id="tutorial-pill" class="hidden" aria-live="polite">
+      <span id="tutorial-text"></span>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="game-toast" aria-live="polite"></div>
+
+    <!-- =====================================================================
+         SYMBOL DISCOVERY CELEBRATION OVERLAY
+         ===================================================================== -->
+    <section id="symbol-modal" class="screen-overlay" aria-modal="true" role="dialog">
+      <div class="manuscript-card symbol-card">
+        <div class="ornament-divider"></div>
+        <div class="hud-eyebrow" data-i18n="symbol_discovered_tag">WATER SYMBOL DISCOVERED</div>
+        <div class="symbol-showcase">
+          <div class="symbol-halo"></div>
+          <img id="symbol-modal-img" src="assets/props/prop_water_symbol_hero.png" alt="Water Symbol" />
+        </div>
+        <h2 id="symbol-modal-title">Cloud-Catcher</h2>
+        <p id="symbol-modal-desc"></p>
+        <div class="symbol-progress-pill" id="symbol-modal-progress">WATER SYMBOLS: 1/3</div>
+        <button class="tft-btn" id="symbol-modal-close" data-i18n="btn_continue">Continue</button>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         DIALOGUE PANEL (PORTRAITS + CHOICES + KEYBOARD/TOUCH)
+         ===================================================================== -->
+    <section id="dialogue-overlay" aria-modal="true" role="dialog">
+      <div class="dialogue-panel">
+        <div class="dialogue-portrait-frame">
+          <img id="dlg-portrait-img" src="assets/portraits/portrait_neera_determined.png" alt="Character Portrait" />
+        </div>
+        <div class="dialogue-content">
+          <div class="dialogue-top">
+            <div>
+              <div class="dialogue-speaker" id="dlg-speaker-name">Neera</div>
+              <div class="dialogue-role" id="dlg-speaker-role">Explorer</div>
+            </div>
+            <span class="dialogue-page-count" id="dlg-page-count">1 / 1</span>
+          </div>
+          <p class="dialogue-text" id="dlg-text"></p>
+          <div class="dialogue-choices" id="dlg-choices"></div>
+          <div class="dialogue-controls">
+            <button class="tft-btn ghost small" id="dlg-prev-btn">◀ Back</button>
+            <button class="tft-btn small" id="dlg-next-btn">Next [E]</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         INTERACTIVE PUZZLE MODAL (CLOUD-CATCHER / ARAVALLI SPRING / SEVEN STEPS)
+         ===================================================================== -->
+    <section id="puzzle-overlay" class="screen-overlay" aria-modal="true" role="dialog">
+      <div class="manuscript-card puzzle-card">
+        <div class="puzzle-header">
+          <div>
+            <div class="hud-eyebrow" id="puzzle-zone-tag">BANYAN SQUARE PUZZLE</div>
+            <h2 id="puzzle-title">Cloud-Catcher</h2>
+          </div>
+          <button class="hud-icon-btn" id="puzzle-close-btn" title="Close Puzzle [Esc]">✕</button>
+        </div>
+        <p class="puzzle-instructions" id="puzzle-instructions"></p>
+        <div id="puzzle-board" class="puzzle-board"></div>
+        <div class="puzzle-feedback" id="puzzle-feedback"></div>
+        <div class="puzzle-footer">
+          <button class="tft-btn secondary small" id="puzzle-reset-btn">Reset Mechanism</button>
+          <button class="tft-btn small" id="puzzle-activate-btn">Test Water Flow</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         PAUSE MENU OVERLAY
+         ===================================================================== -->
+    <section id="pause-overlay" class="screen-overlay" aria-modal="true" role="dialog">
+      <div class="manuscript-card pause-card">
+        <div class="ornament-divider"></div>
+        <h2 class="panel-title" data-i18n="pause_title">PAUSED</h2>
+        <div class="pause-actions">
+          <button class="menu-btn primary" id="pause-resume" data-i18n="pause_resume">RESUME</button>
+          <button class="menu-btn" id="pause-skills">SKILLS &amp; FORGE</button>
+          <button class="menu-btn" id="pause-journal" data-i18n="pause_journal">JOURNAL</button>
+          <button class="menu-btn" id="pause-map" data-i18n="pause_map">MAP</button>
+          <button class="menu-btn" id="pause-inventory" data-i18n="pause_inventory">INVENTORY</button>
+          <button class="menu-btn" id="pause-settings" data-i18n="pause_settings">SETTINGS</button>
+          <button class="menu-btn" id="pause-restart" data-i18n="pause_restart">RESTART CHECKPOINT</button>
+          <button class="menu-btn danger" id="pause-main-menu" data-i18n="pause_main_menu">MAIN MENU</button>
+        </div>
+        <div id="pause-confirm-box" class="confirm-box hidden">
+          <p id="pause-confirm-text">Restart from the last checkpoint? Completed puzzles and collected symbols remain preserved.</p>
+          <div class="confirm-row">
+            <button class="tft-btn small" id="pause-confirm-yes">Confirm</button>
+            <button class="tft-btn secondary small" id="pause-confirm-no">Cancel</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         EXPLORER'S JOURNAL (6 SECTIONS)
+         ===================================================================== -->
+    <section id="journal-overlay" class="screen-overlay" aria-modal="true" role="dialog">
+      <div class="manuscript-card wide-card journal-card">
+        <div class="panel-header">
+          <div>
+            <div class="hud-eyebrow">NEERA'S FIELD NOTEBOOK</div>
+            <h2 class="panel-title">Explorer's Journal</h2>
+          </div>
+          <button class="hud-icon-btn" id="journal-close-btn">✕</button>
+        </div>
+        <div class="tab-bar" id="journal-tabs">
+          <button class="tab-btn active" data-jtab="story">01 Story</button>
+          <button class="tab-btn" data-jtab="characters">02 Characters</button>
+          <button class="tab-btn" data-jtab="discoveries">03 Discoveries</button>
+          <button class="tab-btn" data-jtab="symbols">04 Water Symbols</button>
+          <button class="tab-btn" data-jtab="objectives">05 Objectives</button>
+          <button class="tab-btn" data-jtab="notes">06 Notes</button>
+          <button class="tab-btn" data-jtab="quests">07 Quests &amp; Relics</button>
+        </div>
+        <div class="panel-scroll-body" id="journal-body"></div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SKILLS, WEAPON FORGE & PROGRESSION OVERLAY [K]
+         ===================================================================== -->
+    <section id="skills-overlay" class="screen-overlay" aria-modal="true" role="dialog">
+      <div class="manuscript-card wide-card">
+        <div class="panel-header">
+          <div>
+            <div class="hud-eyebrow">EXPLORER MASTERY</div>
+            <h2 class="panel-title">Skills &amp; Weapon Forge</h2>
+          </div>
+          <div class="essence-pill">Ancient Essence: <strong id="skills-essence-count">50</strong></div>
+          <button class="hud-icon-btn" id="skills-close-btn">✕</button>
+        </div>
+        <div class="forge-row" id="skills-forge-row"></div>
+        <div class="skills-grid" id="skills-grid"></div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         5-ACT CAMPAIGN WORLD MAP (20 LEVELS / CHECKPOINT FAST TRAVEL)
+         ===================================================================== -->
+    <section id="map-overlay" class="screen-overlay" aria-modal="true" role="dialog">
+      <div class="manuscript-card wide-card map-card">
+        <div class="panel-header">
+          <div>
+            <div class="hud-eyebrow">20-LEVEL EXPEDITION ATLAS</div>
+            <h2 class="panel-title">World Map — Five Regions</h2>
+          </div>
+          <button class="hud-icon-btn" id="map-close-btn">✕</button>
+        </div>
+        <div class="tab-bar" id="map-act-tabs"></div>
+        <div class="atlas-toolbar">
+          <p class="panel-subnote" id="map-region-note" style="margin:0;flex:1;">Aranyagarh checkpoints active. Drag to pan or zoom the Parchment Atlas.</p>
+          <div class="atlas-zoom-btns">
+            <button class="tab-btn" id="map-zoom-out" title="Zoom Out">−</button>
+            <button class="tab-btn" id="map-zoom-reset" title="Reset View">100%</button>
+            <button class="tab-btn" id="map-zoom-in" title="Zoom In">+</button>
+          </div>
+        </div>
+        <div class="atlas-viewport" id="atlas-viewport">
+          <svg id="rajasthan-atlas-svg" class="atlas-svg" viewBox="0 0 1120 280" preserveAspectRatio="xMidYMid meet"></svg>
+        </div>
+        <div class="world-map-strip" id="world-map-strip"></div>
+        <div class="map-legend">
+          <span><i class="dot current"></i> Current Location</span>
+          <span><i class="dot unlocked"></i> Checkpoint Unlocked</span>
+          <span><i class="dot locked"></i> Unexplored / Locked</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         EXPLORATION SATCHEL & DESIGN WORKSHOP (CLUES, MATERIALS & ARTISAN DESIGNS)
+         ===================================================================== -->
+    <section id="inventory-overlay" class="screen-overlay" aria-modal="true" role="dialog">
+      <div class="manuscript-card wide-card">
+        <div class="panel-header">
+          <div>
+            <div class="hud-eyebrow">LEATHER CROSSBODY SATCHEL &amp; DRAFTING TABLE</div>
+            <h2 class="panel-title">Satchel &amp; Artisan Designs</h2>
+          </div>
+          <button class="hud-icon-btn" id="inventory-close-btn">✕</button>
+        </div>
+        <p class="panel-subnote">Collect materials and clues across Aranyagarh, then combine them below to draft &amp; activate functional Artisan Designs.</p>
+        <div class="panel-scroll-body">
+          <h3 class="workshop-section-title">Artisan Design Workshop (Craft &amp; Activate)</h3>
+          <div class="design-workshop-grid" id="design-workshop-grid"></div>
+          <h3 class="workshop-section-title" style="margin-top:14px;">Collected Field Items &amp; Materials</h3>
+          <div class="inventory-grid" id="inventory-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SETTINGS SCREEN (AUDIO / DISPLAY / GAMEPLAY / ACCESSIBILITY / PERFORMANCE)
+         ===================================================================== -->
+    <section id="settings-overlay" class="screen-overlay" aria-modal="true" role="dialog">
+      <div class="manuscript-card wide-card settings-card">
+        <div class="panel-header">
+          <div>
+            <div class="hud-eyebrow">GAME CONFIGURATION</div>
+            <h2 class="panel-title">Settings</h2>
+          </div>
+          <button class="hud-icon-btn" id="settings-close-btn">✕</button>
+        </div>
+        <div class="panel-scroll-body settings-grid">
+          <div class="settings-group">
+            <h3>Audio &amp; Soundtrack</h3>
+            <label class="setting-row"><span>Master Volume</span><input type="range" id="set-master" min="0" max="100" /></label>
+            <label class="setting-row"><span>Music Volume</span><input type="range" id="set-music" min="0" max="100" /></label>
+            <label class="setting-row"><span>Ambience Volume</span><input type="range" id="set-ambience" min="0" max="100" /></label>
+            <label class="setting-row"><span>Effects &amp; Character</span><input type="range" id="set-sfx" min="0" max="100" /></label>
+            <label class="setting-row"><span>Mute All Audio</span><input type="checkbox" id="set-mute" /></label>
+            <label class="setting-row"><span>Soundtrack Playback</span><button class="tft-btn secondary small" id="set-bgm-toggle" type="button">Pause Music</button></label>
+            <label class="setting-row"><span>Custom Soundtrack (.mp3/.ogg/.wav)</span><input type="file" id="set-bgm-file" accept="audio/*" /></label>
+            <div class="setting-note" id="set-bgm-status">Active Score: 3-Track Dynamic Soundtrack (Exploration / Bansuri / Combat)</div>
+          </div>
+
+          <div class="settings-group">
+            <h3>Display &amp; Performance</h3>
+            <label class="setting-row"><span>Graphics Quality</span>
+              <select id="set-quality">
+                <option value="low">Low</option>
+                <option value="medium">Medium</option>
+                <option value="high">High</option>
+                <option value="ultra">Ultra</option>
+              </select>
+            </label>
+            <label class="setting-row"><span>Frame Rate Target</span>
+              <select id="set-fps">
+                <option value="auto">Automatic</option>
+                <option value="30">30 FPS</option>
+                <option value="60">60 FPS</option>
+                <option value="120">120 FPS (If Supported)</option>
+              </select>
+            </label>
+            <label class="setting-row"><span>VFX &amp; Particles</span>
+              <select id="set-vfx">
+                <option value="full">Full VFX</option>
+                <option value="reduced">Reduced VFX</option>
+                <option value="minimal">Minimal VFX</option>
+              </select>
+            </label>
+            <label class="setting-row"><span>Lighting &amp; Shadows</span>
+              <select id="set-lighting">
+                <option value="high">High</option>
+                <option value="medium">Medium</option>
+                <option value="low">Low</option>
+              </select>
+            </label>
+            <label class="setting-row"><span>Fullscreen Mode</span><button class="tft-btn secondary small" id="set-fullscreen-btn">Toggle Fullscreen</button></label>
+            <label class="setting-row"><span>Developer FPS Overlay</span><input type="checkbox" id="set-fps-overlay" /></label>
+          </div>
+
+          <div class="settings-group">
+            <h3>Gameplay &amp; Language</h3>
+            <label class="setting-row"><span>Language / भाषा</span>
+              <select id="set-lang">
+                <option value="en">English</option>
+                <option value="hi">हिन्दी (Hindi)</option>
+              </select>
+            </label>
+            <label class="setting-row"><span>Tutorial Hints</span><input type="checkbox" id="set-tutorials" /></label>
+            <label class="setting-row"><span>Interaction Indicators</span><input type="checkbox" id="set-indicators" /></label>
+            <label class="setting-row"><span>Screen Shake</span><input type="checkbox" id="set-shake" /></label>
+            <label class="setting-row"><span>Subtitles</span><input type="checkbox" id="set-subtitles" /></label>
+          </div>
+
+          <div class="settings-group">
+            <h3>Accessibility &amp; Keybindings</h3>
+            <label class="setting-row"><span>Dialogue Text Size</span>
+              <select id="set-text-size">
+                <option value="normal">Normal</option>
+                <option value="large">Large</option>
+                <option value="xlarge">Extra Large</option>
+              </select>
+            </label>
+            <label class="setting-row"><span>High Contrast Dialogue</span><input type="checkbox" id="set-high-contrast" /></label>
+            <label class="setting-row"><span>Reduced Motion</span><input type="checkbox" id="set-reduced-motion" /></label>
+            <div class="remap-list" id="remap-list"></div>
+          </div>
+        </div>
+        <div class="panel-footer-actions">
+          <button class="tft-btn secondary small" id="settings-reset-btn">Reset Defaults</button>
+          <button class="tft-btn small" id="settings-done-btn">Save &amp; Close</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         CONTROLS SCREEN
+         ===================================================================== -->
+    <section id="controls-overlay" class="screen-overlay" aria-modal="true" role="dialog">
+      <div class="manuscript-card wide-card">
+        <div class="panel-header">
+          <div>
+            <div class="hud-eyebrow">INPUT REFERENCE</div>
+            <h2 class="panel-title">Controls</h2>
+          </div>
+          <button class="hud-icon-btn" id="controls-close-btn">✕</button>
+        </div>
+        <div class="controls-columns">
+          <div class="control-panel">
+            <h3>Desktop Keyboard &amp; Mouse</h3>
+            <div class="control-item"><span class="key-badge">A / ← &amp; D / →</span><span>Move Left / Right</span></div>
+            <div class="control-item"><span class="key-badge">W / ↑ / S / ↓</span><span>Climb Stairs &amp; Ladders / Descend</span></div>
+            <div class="control-item"><span class="key-badge">SPACE</span><span>Variable Jump</span></div>
+            <div class="control-item"><span class="key-badge">SHIFT</span><span>Run / Sprint</span></div>
+            <div class="control-item"><span class="key-badge">LEFT-CLICK</span><span>Shoot Bow &amp; Arrow</span></div>
+            <div class="control-item"><span class="key-badge">RIGHT-CLICK</span><span>Sword Attack (Shift+RMB = Heavy)</span></div>
+            <div class="control-item"><span class="key-badge">TAB / 1 / 2</span><span>Switch Sword / Bow Mode</span></div>
+            <div class="control-item"><span class="key-badge">F / G</span><span>3-Hit Sword Combo / Heavy Attack</span></div>
+            <div class="control-item"><span class="key-badge">V / B / MMB</span><span>Guard Block &amp; Timed Parry</span></div>
+            <div class="control-item"><span class="key-badge">R / 3–7</span><span>Reload / Normal, Hydro, Explosive, Fire &amp; Rope Arrows</span></div>
+            <div class="control-item"><span class="key-badge">C / Q / X</span><span>Dodge Roll / Grapple Hook / Water Pulse</span></div>
+            <div class="control-item"><span class="key-badge">E / K / J / M / I</span><span>Interact / Skills / Journal / Map / Satchel</span></div>
+          </div>
+          <div class="control-panel">
+            <h3>Mobile Touch Controls</h3>
+            <div class="control-item"><span class="key-badge">◀ / ▶</span><span>Move Left / Right</span></div>
+            <div class="control-item"><span class="key-badge">▲</span><span>Jump (Hold for higher leap)</span></div>
+            <div class="control-item"><span class="key-badge">⚔/🏹</span><span>Switch Sword &amp; Bow Mode</span></div>
+            <div class="control-item"><span class="key-badge">⚔ / 💨</span><span>Attack / Dodge Roll</span></div>
+            <div class="control-item"><span class="key-badge">E</span><span>Contextual Interact</span></div>
+            <div class="control-item"><span class="key-badge">⏸</span><span>Pause, Journal, Map &amp; Settings</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         CREDITS SCREEN
+         ===================================================================== -->
+    <section id="credits-overlay" class="screen-overlay" aria-modal="true" role="dialog">
+      <div class="manuscript-card credits-card">
+        <div class="panel-header">
+          <div>
+            <div class="hud-eyebrow">ARANYAGARH ARCHIVE</div>
+            <h2 class="panel-title">Credits</h2>
+          </div>
+          <button class="hud-icon-btn" id="credits-close-btn">✕</button>
+        </div>
+        <div class="credits-body">
+          <p><strong>THE FORGOTTEN TRAIL — Levels 01–06: Aranyagarh &amp; The Forgotten Guardian</strong></p>
+          <p>Hand-Painted Rajasthani Narrative Adventure</p>
+          <hr class="subtle-hr" />
+          <p><strong>Original Concept, Story &amp; Visual Artwork:</strong> Supplied Aranyagarh Asset Library (Neera + 49 Combat Frames, Elder Devraj, Meera, Architecture, Props, Act 2–5 Regional Artwork &amp; Parallax Layers)</p>
+          <p><strong>Dynamic Soundtrack:</strong> 3 Supplied Rajasthani Music Tracks (Exploration Groove, Sacred Ruins Solo Bansuri &amp; 06:34 Combat Ensemble) + Web Audio Environmental Ambience &amp; SFX</p>
+          <p><strong>Honest Asset Report:</strong> Dedicated Farmer/Merchant/Child NPC cutout sprites were not included in the supplied image sheets (Devraj, Meera &amp; Neera carry the 5-Act story across all regions, and Bosses 02–08 use composed hand-painted sandstone/relic silhouettes).</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         CAMPAIGN FINALE & EPILOGUE SHOWCASE
+         ===================================================================== -->
+    <section id="completion-overlay" class="screen-overlay" aria-modal="true" role="dialog">
+      <div class="manuscript-card completion-card">
+        <div class="ornament-divider"></div>
+        <div class="hud-eyebrow" id="completion-eyebrow">CAMPAIGN FINALE — ALL FIVE REGIONS</div>
+        <h2 class="brand-title" id="completion-title">THE LIVING WATERS OF RAJASTHAN</h2>
+        <p id="completion-summary-text">
+          With all three ancient Water Symbols aligned and the Last Guardian calmed, the Five-Region Water Network sings once more from Aranyagarh to the Sunken City.
+        </p>
+        <p id="completion-voices" style="color:var(--gold);font-style:italic;margin:6px 0 12px;"></p>
+        <div class="completion-symbols">
+          <div class="comp-sym"><img src="assets/props/prop_water_symbol_hero.png" alt="Cloud-Catcher" /><span>Cloud-Catcher</span></div>
+          <div class="comp-sym"><img src="assets/props/prop_collectible_symbol.png" alt="Aravalli Spring" /><span>Aravalli Spring</span></div>
+          <div class="comp-sym"><img src="assets/props/prop_carved_symbol.png" alt="Seven Steps" /><span>Seven Steps</span></div>
+        </div>
+        <div class="completion-stats" id="completion-stats"></div>
+        <div class="panel-footer-actions center">
+          <button class="tft-btn secondary" id="completion-freeplay-btn">Continue Free-Roam</button>
+          <button class="tft-btn secondary" id="completion-replay-choice-btn">Replay Final Choice</button>
+          <button class="tft-btn" id="completion-menu-btn">Main Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         MOBILE TOUCH CONTROLS (INDEPENDENT RESPONSIVE LAYOUT)
+         ===================================================================== -->
+    <div id="mobile-controls" aria-label="Touch Controls">
+      <div class="touch-cluster left">
+        <button class="touch-btn" id="touch-left" aria-label="Move Left">◀</button>
+        <button class="touch-btn" id="touch-right" aria-label="Move Right">▶</button>
+      </div>
+      <div class="touch-cluster right">
+        <button class="touch-btn combat" id="touch-switch" aria-label="Switch Weapon">⚔/🏹</button>
+        <button class="touch-btn combat" id="touch-dodge" aria-label="Dodge Roll">💨</button>
+        <button class="touch-btn combat" id="touch-attack" aria-label="Weapon Attack">⚔</button>
+        <button class="touch-btn interact" id="touch-interact" aria-label="Interact">E</button>
+        <button class="touch-btn jump" id="touch-jump" aria-label="Jump">▲</button>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         OPTIONAL DEVELOPER FPS & PERFORMANCE DIAGNOSTICS OVERLAY (OFF BY DEFAULT)
+         ===================================================================== -->
+    <aside id="perf-overlay" class="hidden" aria-label="Performance Diagnostics">
+      <div class="perf-row"><span>FPS:</span><strong id="perf-fps">60</strong></div>
+      <div class="perf-row"><span>Avg / Min:</span><strong id="perf-avg-min">60 / 60</strong></div>
+      <div class="perf-row"><span>Frame Time:</span><strong id="perf-ft">16.7 ms</strong></div>
+      <div class="perf-row"><span>Sprites / VFX:</span><strong id="perf-counts">0 / 0</strong></div>
+      <div class="perf-row"><span>Assets / Mem:</span><strong id="perf-mem">0 / N/A</strong></div>
+    </aside>
+  </div>
+
+  <!-- Ordered Engine Scripts (Works over both HTTP and file:// without CORS) -->
+  <script src="js/asset-manifest.js"></script>
+  <script src="js/enemy-manifest.js"></script>
+  <script src="js/campaign-registry.js"></script>
+  <script src="js/localization.js"></script>
+  <script src="js/save-system.js"></script>
+  <script src="js/asset-loader.js"></script>
+  <script src="js/audio-manager.js"></script>
+  <script src="js/vfx-manager.js"></script>
+  <script src="js/input-manager.js"></script>
+  <script src="js/animation-manager.js"></script>
+  <script src="js/enemy-animator.js"></script>
+  <script src="js/player-controller.js"></script>
+  <script src="js/combat-manager.js"></script>
+  <script src="js/level-config.js"></script>
+  <script src="js/region-levels.js"></script>
+  <script src="js/puzzle-manager.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/ui-manager.js"></script>
+  <script src="js/game-engine.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+# Local raw backups, intermediate extracts, and large release archives (>50 MB)
+_originals/
+_zip_verify/
+build/
+*.zip
+*.log
+.DS_Store
+Thumbs.db
+.env
+.env.*
+*.pem
+*.key

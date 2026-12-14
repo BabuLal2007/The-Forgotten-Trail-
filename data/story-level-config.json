@@ -1,0 +1,22 @@
+{
+  "title": "The Forgotten Trail",
+  "chapter": "Levels 01–06 — Aranyagarh & The Forgotten Guardian",
+  "location": "Aranyagarh, Rajasthan",
+  "worldWidth": 10800,
+  "viewHeight": 720,
+  "groundY": 588,
+  "environments": [
+    { "id": "level_01", "name": "Level 01 — The Forgotten Village", "startX": 0, "endX": 1800 },
+    { "id": "level_02", "name": "Level 02 — The Whispering Forest", "startX": 1800, "endX": 3600 },
+    { "id": "level_03", "name": "Level 03 — The Lost Riverbed", "startX": 3600, "endX": 5400 },
+    { "id": "level_04", "name": "Level 04 — The Silent Temple", "startX": 5400, "endX": 7200 },
+    { "id": "level_05", "name": "Level 05 — The Ancient Baori", "startX": 7200, "endX": 9000 },
+    { "id": "level_06", "name": "Level 06 — The Forgotten Guardian", "startX": 9000, "endX": 10800 }
+  ],
+  "waterSymbols": [
+    { "id": "symbol_01", "name": "Cloud-Catcher", "puzzle": "cloud_catcher", "zone": "level_02" },
+    { "id": "symbol_02", "name": "Aravalli Spring", "puzzle": "aravalli_spring", "zone": "level_03" },
+    { "id": "symbol_03", "name": "Seven Steps", "puzzle": "seven_steps", "zone": "level_04" }
+  ],
+  "progressionLock": "symbol_01 && symbol_02 && symbol_03"
+}

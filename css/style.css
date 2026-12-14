@@ -1237,20 +1237,22 @@ canvas#gameCanvas {
    ========================================================================= */
 #rotate-device-banner {
   position: absolute;
-  top: max(8px, env(safe-area-inset-top));
+  top: 104px;
   left: 50%;
   transform: translateX(-50%);
+  width: min(336px, 90vw);
   z-index: 35;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 6px 12px;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 12px;
   border-radius: 999px;
-  background: rgba(22, 14, 9, 0.92);
+  background: rgba(22, 14, 9, 0.94);
   border: 1px solid var(--gold);
   color: var(--parchment);
   font-family: 'Inter', sans-serif;
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
 }
 #rotate-device-banner button {
@@ -1398,38 +1400,38 @@ canvas#gameCanvas {
 @media (max-width: 1024px) {
   .hud-icon-btn .btn-lbl { display: none; }
   .hud-icon-btn { height: 34px; padding: 0 10px; }
-  .hud-bl { bottom: 136px; max-width: 44vw; }
-  .hud-br-wrap { bottom: 148px; }
+  body.touch-hud-active .hud-bl { bottom: 142px; max-width: 44vw; }
+  body.touch-hud-active .hud-br-wrap { bottom: 148px; }
   .touch-cluster.right { grid-template-columns: repeat(4, calc(48px * var(--btn-scale))); gap: 7px; }
 }
 
 @media (max-width: 820px) {
   #main-menu { justify-content: center; padding: 16px; }
   .menu-scrim { background: rgba(18, 11, 7, 0.78); }
-  .hud-tl { top: 8px; left: 8px; padding: 5px 8px; max-width: 47vw; }
+  .hud-tl { top: 8px; left: 8px; padding: 5px 8px; max-width: 45vw; }
   .hud-location-name { font-size: 0.68rem; line-height: 1.15; white-space: normal; overflow: visible; text-overflow: clip; }
   .hud-vitals { margin-top: 4px; gap: 2px; }
-  .vital-row { grid-template-columns: 16px 1fr 22px; font-size: 0.62rem; }
+  .vital-row { grid-template-columns: 15px 1fr 21px; font-size: 0.6rem; }
   .hud-weapon-row { margin-top: 4px; gap: 4px; }
-  .weapon-pill { font-size: 0.64rem; padding: 2px 6px; }
+  .weapon-pill { font-size: 0.62rem; padding: 2px 6px; }
   .heavy-tag { display: none; }
-  .hud-boss-bar { top: 128px; width: 90vw; padding: 5px 10px; }
-  .hud-tr { top: 8px; right: 8px; flex-direction: column; align-items: flex-end; gap: 5px; max-width: 48vw; }
-  .hud-icon-btn { height: 30px; padding: 0 8px; font-size: 0.72rem; }
+  .hud-boss-bar { top: 138px; width: 90vw; padding: 5px 10px; }
+  .hud-tr { top: 8px; right: 8px; flex-direction: column; align-items: flex-end; gap: 5px; max-width: 50vw; }
+  .hud-icon-btn { height: 28px; padding: 0 7px; font-size: 0.7rem; }
   .symbol-hud { padding: 4px 7px; gap: 5px; }
   .symbol-hud .hud-eyebrow { display: none; }
-  .symbol-counter { font-size: 0.78rem; }
-  .symbol-slot { width: 22px; height: 22px; }
-  #tutorial-pill { top: 124px; width: 92vw; text-align: center; font-size: 0.68rem; padding: 4px 10px; }
-  #game-toast { top: 184px; width: 90vw; text-align: center; font-size: 0.72rem; }
+  .symbol-counter { font-size: 0.76rem; }
+  .symbol-slot { width: 20px; height: 20px; }
+  #tutorial-pill { top: 142px; width: 92vw; text-align: center; font-size: 0.68rem; padding: 4px 10px; }
+  #game-toast { top: 188px; width: 90vw; text-align: center; font-size: 0.72rem; }
   #mobile-controls { padding: 0 10px; bottom: max(10px, env(safe-area-inset-bottom)); }
   .touch-joystick { width: calc(96px * var(--joy-scale)); height: calc(96px * var(--joy-scale)); }
   .touch-cluster.right { grid-template-columns: repeat(4, calc(40px * var(--btn-scale))); gap: 5px; }
   .touch-btn { width: calc(40px * var(--btn-scale)); height: calc(40px * var(--btn-scale)); }
   .touch-btn .t-ico { font-size: calc(0.82rem * var(--btn-scale)); }
   .touch-btn .t-lbl { font-size: calc(0.46rem * var(--btn-scale)); }
-  .hud-bl { bottom: 118px; left: 10px; right: 188px; max-width: none; padding: 6px 10px; font-size: 0.78rem; }
-  .hud-br-wrap { bottom: 214px; right: 10px; max-width: 92vw; }
+  body.touch-hud-active .hud-bl { bottom: 118px; left: 10px; right: 188px; max-width: none; padding: 6px 10px; font-size: 0.78rem; }
+  body.touch-hud-active .hud-br-wrap { bottom: 214px; right: 10px; max-width: 92vw; }
   .hud-br { max-width: 90vw; padding: 6px 12px; }
   .hud-interact-note { max-width: 82vw; font-size: 0.68rem; padding: 4px 10px; }
   .dialogue-panel { grid-template-columns: 1fr; padding: 14px; }
@@ -1439,4 +1441,13 @@ canvas#gameCanvas {
   .controls-columns { grid-template-columns: 1fr; }
   .settings-grid { grid-template-columns: 1fr; }
   .manuscript-card { padding: 16px 16px; }
+}
+
+@media (max-width: 400px) {
+  .hud-tl { max-width: 43vw; padding: 4px 6px; }
+  .hud-tr { max-width: 53vw; }
+  .hud-icon-row { gap: 3px; }
+  .hud-icon-btn { height: 26px; padding: 0 6px; font-size: 0.66rem; }
+  .vital-row { grid-template-columns: 14px 1fr 19px; font-size: 0.56rem; }
+  .hud-location-name { font-size: 0.62rem; }
 }

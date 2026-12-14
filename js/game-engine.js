@@ -276,11 +276,13 @@ window.TFT.GameEngine = class GameEngine {
   _syncTouchControlsUI() {
     const mc = document.getElementById('mobile-controls');
     if (mc) {
+      const showTouch = this.state === 'playing' && this._shouldShowTouchControls();
       mc.style.setProperty('--joy-scale', String(this.settings.joystickSize ?? 1.0));
       mc.style.setProperty('--btn-scale', String(this.settings.touchButtonSize ?? 1.0));
       mc.style.setProperty('--touch-opacity', String(this.settings.touchOpacity ?? 0.85));
       mc.classList.toggle('left-handed', this.settings.touchHandedness === 'left');
-      mc.classList.toggle('active', this.state === 'playing' && this._shouldShowTouchControls());
+      mc.classList.toggle('active', showTouch);
+      document.body.classList.toggle('touch-hud-active', showTouch);
     }
     const rotBanner = document.getElementById('rotate-device-banner');
     const rotDismiss = document.getElementById('rotate-dismiss-btn');

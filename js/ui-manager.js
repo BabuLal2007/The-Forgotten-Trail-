@@ -89,6 +89,7 @@ window.TFT.UIManager = class UIManager {
     document.getElementById('map-close-btn').onclick = () => e.closeSubScreen();
     this._initAtlasPanZoom();
     document.getElementById('inventory-close-btn').onclick = () => e.closeSubScreen();
+    document.getElementById('settings-close-btn')?.addEventListener('click', () => e.closeSubScreen());
     document.getElementById('controls-close-btn').onclick = () => e.closeSubScreen();
     document.getElementById('credits-close-btn').onclick = () => e.closeSubScreen();
 

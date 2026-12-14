@@ -23,6 +23,12 @@ window.TFT.SaveSystem = (function () {
     textSize: 'normal',    // normal | large | xlarge
     highContrast: false,
     reducedMotion: false,
+    touchMode: 'auto',     // auto | show | hide
+    touchHandedness: 'right', // right | left
+    joystickSize: 1.0,     // 0.75..1.35
+    touchButtonSize: 1.0,  // 0.75..1.35
+    touchOpacity: 0.85,    // 0.35..1.0
+    touchSensitivity: 1.0, // 0.6..1.5
     keybinds: {
       left: 'KeyA',
       right: 'KeyD',
@@ -127,6 +133,12 @@ window.TFT.SaveSystem = (function () {
     if (['normal', 'large', 'xlarge'].includes(raw.textSize)) out.textSize = raw.textSize;
     if (typeof raw.highContrast === 'boolean') out.highContrast = raw.highContrast;
     if (typeof raw.reducedMotion === 'boolean') out.reducedMotion = raw.reducedMotion;
+    if (['auto', 'show', 'hide'].includes(raw.touchMode)) out.touchMode = raw.touchMode;
+    if (['right', 'left'].includes(raw.touchHandedness)) out.touchHandedness = raw.touchHandedness;
+    if (typeof raw.joystickSize === 'number') out.joystickSize = Math.max(0.75, Math.min(1.35, raw.joystickSize));
+    if (typeof raw.touchButtonSize === 'number') out.touchButtonSize = Math.max(0.75, Math.min(1.35, raw.touchButtonSize));
+    if (typeof raw.touchOpacity === 'number') out.touchOpacity = Math.max(0.35, Math.min(1.0, raw.touchOpacity));
+    if (typeof raw.touchSensitivity === 'number') out.touchSensitivity = Math.max(0.6, Math.min(1.5, raw.touchSensitivity));
     if (raw.keybinds && typeof raw.keybinds === 'object') {
       for (const k of Object.keys(out.keybinds)) {
         if (typeof raw.keybinds[k] === 'string' && raw.keybinds[k].length > 0) {

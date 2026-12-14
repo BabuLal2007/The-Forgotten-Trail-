@@ -147,6 +147,27 @@ window.TFT.UIManager = class UIManager {
     bindSel('set-lighting', 'lightingQuality');
     bindSel('set-lang', 'language');
     bindSel('set-text-size', 'textSize');
+    bindSel('set-touch-mode', 'touchMode');
+    bindSel('set-touch-handed', 'touchHandedness');
+    bindRange('set-joy-size', 'joystickSize');
+    bindRange('set-btn-size', 'touchButtonSize');
+    bindRange('set-touch-opacity', 'touchOpacity');
+    bindRange('set-touch-sens', 'touchSensitivity');
+
+    const touchReset = document.getElementById('set-touch-reset-btn');
+    if (touchReset) {
+      touchReset.onclick = () => {
+        e.settings.touchMode = 'auto';
+        e.settings.touchHandedness = 'right';
+        e.settings.joystickSize = 1.0;
+        e.settings.touchButtonSize = 1.0;
+        e.settings.touchOpacity = 0.85;
+        e.settings.touchSensitivity = 1.0;
+        e.applySettings();
+        this.syncSettingsUI();
+        this.showToast('Touch controls reset to default');
+      };
+    }
 
     document.getElementById('set-fullscreen-btn').onclick = () => {
       if (!document.fullscreenElement) {
@@ -209,6 +230,18 @@ window.TFT.UIManager = class UIManager {
     document.getElementById('set-text-size').value = s.textSize;
     document.getElementById('set-high-contrast').checked = s.highContrast;
     document.getElementById('set-reduced-motion').checked = s.reducedMotion;
+    const elTouchMode = document.getElementById('set-touch-mode');
+    if (elTouchMode) elTouchMode.value = s.touchMode || 'auto';
+    const elTouchHanded = document.getElementById('set-touch-handed');
+    if (elTouchHanded) elTouchHanded.value = s.touchHandedness || 'right';
+    const elJoy = document.getElementById('set-joy-size');
+    if (elJoy) elJoy.value = Math.round((s.joystickSize ?? 1.0) * 100);
+    const elBtn = document.getElementById('set-btn-size');
+    if (elBtn) elBtn.value = Math.round((s.touchButtonSize ?? 1.0) * 100);
+    const elOp = document.getElementById('set-touch-opacity');
+    if (elOp) elOp.value = Math.round((s.touchOpacity ?? 0.85) * 100);
+    const elSens = document.getElementById('set-touch-sens');
+    if (elSens) elSens.value = Math.round((s.touchSensitivity ?? 1.0) * 100);
 
     const remapList = document.getElementById('remap-list');
     remapList.innerHTML = '';
@@ -252,6 +285,8 @@ window.TFT.UIManager = class UIManager {
     document.querySelectorAll('.screen-overlay').forEach(el => el.classList.remove('active'));
     document.getElementById('dialogue-overlay').classList.remove('active');
     document.getElementById('tutorial-pill').classList.add('hidden');
+    document.getElementById('mobile-controls')?.classList.remove('active');
+    document.getElementById('rotate-device-banner')?.classList.add('hidden');
   }
 
   openOverlay(name) {

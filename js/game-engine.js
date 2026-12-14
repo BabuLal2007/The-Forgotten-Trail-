@@ -65,28 +65,67 @@ window.TFT.GameEngine = class GameEngine {
 
   async _boot() {
     const fill = document.getElementById('loading-bar-fill');
+    const barWrap = document.getElementById('loading-progressbar');
     const txt = document.getElementById('loading-status-text');
+    const detailEl = document.getElementById('loading-detail-note');
     const pctEl = document.getElementById('loading-percent');
+    const screen = document.getElementById('loading-screen');
+
+    const phaseMessage = (pct) => {
+      if (pct < 20) return 'Awakening the forgotten world...';
+      if (pct < 45) return 'Gathering memories...';
+      if (pct < 70) return 'Preparing the journey...';
+      if (pct < 90) return 'Summoning the shadows...';
+      if (pct < 100) return 'Entering the forgotten trail...';
+      return 'THE JOURNEY BEGINS';
+    };
 
     const res = await this.loader.preloadAll((done, total, fname) => {
-      const pct = total > 0 ? Math.round((done / total) * 100) : 100;
-      fill.style.width = `${pct}%`;
-      pctEl.textContent = `${pct}%`;
-      txt.textContent = `Loading ${fname}...`;
+      const pct = total > 0 ? Math.min(99, Math.round((done / total) * 100)) : 99;
+      if (fill) fill.style.width = `${pct}%`;
+      if (barWrap) barWrap.setAttribute('aria-valuenow', String(pct));
+      if (pctEl) pctEl.textContent = `${pct}%`;
+      if (txt) txt.textContent = phaseMessage(pct);
+      if (detailEl && fname) detailEl.textContent = `Loading ${fname}...`;
     });
 
-    if (res.failed.length > 0) {
-      console.warn('Some assets failed to load:', res.failed);
-    }
     const retryBtn = document.getElementById('loading-retry-btn');
     if (retryBtn && !retryBtn.dataset.bound) {
       retryBtn.dataset.bound = '1';
       retryBtn.onclick = () => window.location.reload();
     }
 
-    this.ui.openOverlay('menu');
+    const criticalFailed = !this.loader.get('neera_idle') && !this.loader.get('neera_idle_01');
+    if (criticalFailed || res.loaded === 0) {
+      const errBox = document.getElementById('loading-error-box');
+      const errMsg = document.getElementById('loading-error-msg');
+      if (errBox) errBox.classList.remove('hidden');
+      if (errMsg) errMsg.textContent = 'Essential Aranyagarh visual archives could not be loaded. Check your connection and retry.';
+      return;
+    }
+
+    if (res.failed.length > 0) {
+      console.warn('Some non-critical assets failed to load:', res.failed);
+    }
+
+    this.combat.initFromLevel(this.level, this.loader);
     this.audio.setMusicState('menu');
     this.loader.preloadRemaining();
+
+    if (fill) fill.style.width = '100%';
+    if (barWrap) barWrap.setAttribute('aria-valuenow', '100');
+    if (pctEl) pctEl.textContent = '100%';
+    if (txt) txt.textContent = 'THE JOURNEY BEGINS';
+    if (detailEl) detailEl.textContent = 'Aranyagarh awaits.';
+
+    await new Promise(r => setTimeout(r, 380));
+    if (screen) {
+      screen.classList.add('preloader-fading');
+      await new Promise(r => setTimeout(r, 420));
+      screen.classList.remove('preloader-fading');
+    }
+
+    this.ui.openOverlay('menu');
     this.lastTime = performance.now();
     requestAnimationFrame((t) => this._loop(t));
   }
@@ -121,6 +160,18 @@ window.TFT.GameEngine = class GameEngine {
       },
       onAttack: () => {
         if (this.state === 'playing') this.player.triggerAttack(0);
+      },
+      onTouchSword: () => {
+        if (this.state === 'playing') this.player.triggerSwordAttack(0, false);
+      },
+      onTouchBowStart: () => {
+        if (this.state === 'playing') this.player.triggerBowStart(0);
+      },
+      onTouchBowRelease: () => {
+        if (this.state === 'playing') this.player.triggerBowRelease(0);
+      },
+      onTouchDetected: () => {
+        this._syncTouchControlsUI();
       },
       onHeavyAttack: () => {
         if (this.state === 'playing') this.player.triggerHeavyAttack(0);
@@ -202,13 +253,48 @@ window.TFT.GameEngine = class GameEngine {
     this.audio.applySettings(this.settings);
     this.vfx.applySettings(this.settings);
     this.input.setKeybinds(this.settings.keybinds);
+    this.input.setTouchSensitivity(this.settings.touchSensitivity ?? 1.0);
 
     document.body.classList.toggle('text-large', this.settings.textSize === 'large');
     document.body.classList.toggle('text-xlarge', this.settings.textSize === 'xlarge');
     document.body.classList.toggle('high-contrast', this.settings.highContrast);
     document.body.classList.toggle('reduced-motion', this.settings.reducedMotion);
     document.getElementById('perf-overlay').classList.toggle('hidden', !this.settings.showFpsOverlay);
+    this._syncTouchControlsUI();
     this._handleResize();
+  }
+
+  _shouldShowTouchControls() {
+    const mode = this.settings.touchMode || 'auto';
+    if (mode === 'show') return true;
+    if (mode === 'hide') return false;
+    const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    const smallViewport = window.innerWidth <= 820;
+    return Boolean((navigator.maxTouchPoints > 0 && coarse) || this.input.touchDetected || smallViewport);
+  }
+
+  _syncTouchControlsUI() {
+    const mc = document.getElementById('mobile-controls');
+    if (mc) {
+      mc.style.setProperty('--joy-scale', String(this.settings.joystickSize ?? 1.0));
+      mc.style.setProperty('--btn-scale', String(this.settings.touchButtonSize ?? 1.0));
+      mc.style.setProperty('--touch-opacity', String(this.settings.touchOpacity ?? 0.85));
+      mc.classList.toggle('left-handed', this.settings.touchHandedness === 'left');
+      mc.classList.toggle('active', this.state === 'playing' && this._shouldShowTouchControls());
+    }
+    const rotBanner = document.getElementById('rotate-device-banner');
+    const rotDismiss = document.getElementById('rotate-dismiss-btn');
+    if (rotDismiss && !rotDismiss.dataset.bound) {
+      rotDismiss.dataset.bound = '1';
+      rotDismiss.onclick = () => {
+        this.rotateBannerDismissed = true;
+        if (rotBanner) rotBanner.classList.add('hidden');
+      };
+    }
+    if (rotBanner) {
+      const portraitTouch = this.state === 'playing' && this._shouldShowTouchControls() && window.innerHeight > window.innerWidth && window.innerWidth < 900 && !this.rotateBannerDismissed;
+      rotBanner.classList.toggle('hidden', !portraitTouch);
+    }
   }
 
   toggleLanguage() {
@@ -228,10 +314,7 @@ window.TFT.GameEngine = class GameEngine {
     // For narrow portrait viewports (e.g. 390x844), zoom out virtual viewH so horizontal view stays readable and centered
     this.viewH = cssW < 640 ? 980 : this.level.viewHeight;
     this.viewW = this.viewH * aspect;
-    if (this.state === 'playing') {
-      const isTouchDevice = (navigator.maxTouchPoints > 0 && window.matchMedia('(pointer: coarse)').matches) || cssW <= 820;
-      document.getElementById('mobile-controls')?.classList.toggle('active', isTouchDevice);
-    }
+    this._syncTouchControlsUI();
   }
 
   startNewGame() {
@@ -461,8 +544,7 @@ window.TFT.GameEngine = class GameEngine {
       document.activeElement.blur();
     }
     document.getElementById('gameplay-hud').classList.add('active');
-    const isTouchDevice = (navigator.maxTouchPoints > 0 && window.matchMedia('(pointer: coarse)').matches) || window.innerWidth <= 820;
-    document.getElementById('mobile-controls').classList.toggle('active', isTouchDevice);
+    this._syncTouchControlsUI();
     this.ui.updateHUD();
     this._updateZoneAndTutorials();
   }

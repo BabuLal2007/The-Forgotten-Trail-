@@ -15,23 +15,30 @@
     <canvas id="gameCanvas" aria-label="The Forgotten Trail 2D Game World"></canvas>
 
     <!-- =====================================================================
-         LOADING SCREEN
+         LOADING SCREEN (CINEMATIC DARK FANTASY PRELOADER)
          ===================================================================== -->
     <section id="loading-screen" class="screen-overlay active" aria-live="polite">
-      <div class="manuscript-card loading-card">
+      <div class="preloader-bg" aria-hidden="true"></div>
+      <div class="preloader-vignette" aria-hidden="true"></div>
+      <div class="preloader-rays" aria-hidden="true"></div>
+      <div class="preloader-fog" aria-hidden="true"></div>
+      <div class="preloader-dust" aria-hidden="true"></div>
+      <div class="manuscript-card loading-card preloader-card">
+        <img class="preloader-crest" src="assets/props/prop_water_symbol_hero.png" alt="Aranyagarh Water Crest" />
         <div class="ornament-divider"></div>
-        <h1 class="brand-title">THE FORGOTTEN TRAIL</h1>
+        <h1 class="brand-title preloader-title">THE FORGOTTEN TRAIL</h1>
         <p class="brand-subtitle" data-i18n="chapter_subtitle">Chapter 01 — The Forgotten Village of Aranyagarh</p>
-        <div class="loading-bar-wrap">
-          <div class="loading-bar-fill" id="loading-bar-fill"></div>
+        <div class="loading-bar-wrap" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="loading-progressbar">
+          <div class="loading-bar-fill" id="loading-bar-fill"><span class="loading-bar-orb"></span></div>
         </div>
         <div class="loading-status-row">
-          <span id="loading-status-text">Preparing Rajasthani archive...</span>
+          <span id="loading-status-text">Awakening the forgotten world...</span>
           <span id="loading-percent">0%</span>
         </div>
+        <div class="loading-detail-note" id="loading-detail-note">Preparing Rajasthani archive...</div>
         <div id="loading-error-box" class="hidden">
           <p id="loading-error-msg"></p>
-          <button class="tft-btn" id="loading-retry-btn">Retry Loading</button>
+          <button class="tft-btn" id="loading-retry-btn" type="button">Retry Loading</button>
         </div>
       </div>
     </section>
@@ -440,6 +447,28 @@
           </div>
 
           <div class="settings-group">
+            <h3>Mobile &amp; Touch Controls</h3>
+            <label class="setting-row"><span>Show Touch Controls</span>
+              <select id="set-touch-mode">
+                <option value="auto">Automatic (Touch / Small Screen)</option>
+                <option value="show">Always Show</option>
+                <option value="hide">Always Hide</option>
+              </select>
+            </label>
+            <label class="setting-row"><span>Control Layout</span>
+              <select id="set-touch-handed">
+                <option value="right">Right-Handed (Joystick Left)</option>
+                <option value="left">Left-Handed (Joystick Right)</option>
+              </select>
+            </label>
+            <label class="setting-row"><span>Joystick Size</span><input type="range" id="set-joy-size" min="75" max="135" /></label>
+            <label class="setting-row"><span>Button Size</span><input type="range" id="set-btn-size" min="75" max="135" /></label>
+            <label class="setting-row"><span>Button Opacity</span><input type="range" id="set-touch-opacity" min="35" max="100" /></label>
+            <label class="setting-row"><span>Joystick Sensitivity</span><input type="range" id="set-touch-sens" min="60" max="150" /></label>
+            <div class="setting-row"><span>Touch Defaults</span><button class="tft-btn secondary small" id="set-touch-reset-btn" type="button">Reset Touch Controls</button></div>
+          </div>
+
+          <div class="settings-group">
             <h3>Accessibility &amp; Keybindings</h3>
             <label class="setting-row"><span>Dialogue Text Size</span>
               <select id="set-text-size">
@@ -489,13 +518,14 @@
             <div class="control-item"><span class="key-badge">E / K / J / M / I</span><span>Interact / Skills / Journal / Map / Satchel</span></div>
           </div>
           <div class="control-panel">
-            <h3>Mobile Touch Controls</h3>
-            <div class="control-item"><span class="key-badge">◀ / ▶</span><span>Move Left / Right</span></div>
-            <div class="control-item"><span class="key-badge">▲</span><span>Jump (Hold for higher leap)</span></div>
-            <div class="control-item"><span class="key-badge">⚔/🏹</span><span>Switch Sword &amp; Bow Mode</span></div>
-            <div class="control-item"><span class="key-badge">⚔ / 💨</span><span>Attack / Dodge Roll</span></div>
-            <div class="control-item"><span class="key-badge">E</span><span>Contextual Interact</span></div>
-            <div class="control-item"><span class="key-badge">⏸</span><span>Pause, Journal, Map &amp; Settings</span></div>
+            <h3>Mobile, Tablet &amp; Gamepad Controls</h3>
+            <div class="control-item"><span class="key-badge">Joystick</span><span>Walk / Sprint / Climb Stairs &amp; Ladders</span></div>
+            <div class="control-item"><span class="key-badge">▲ Jump</span><span>Variable Jump (Hold for higher leap)</span></div>
+            <div class="control-item"><span class="key-badge">⚔ Sword / 💥 Heavy</span><span>3-Hit Combo / Charged Heavy Strike</span></div>
+            <div class="control-item"><span class="key-badge">🏹 Bow</span><span>Hold to Draw &amp; Aim, Release to Fire</span></div>
+            <div class="control-item"><span class="key-badge">💨 Dodge / 🌊 Pulse</span><span>Dodge Roll (i-frames) / Water Pulse</span></div>
+            <div class="control-item"><span class="key-badge">E Use / ↺ Weapon</span><span>Interact / Switch Weapon or Arrow</span></div>
+            <div class="control-item"><span class="key-badge">Gamepad</span><span>Stick Move • A Jump • X/Y Attack • B Dodge • RT Bow</span></div>
           </div>
         </div>
       </div>
@@ -551,19 +581,49 @@
     </section>
 
     <!-- =====================================================================
-         MOBILE TOUCH CONTROLS (INDEPENDENT RESPONSIVE LAYOUT)
+         PORTRAIT ROTATE RECOMMENDATION BANNER (NON-BLOCKING, DISMISSIBLE)
+         ===================================================================== -->
+    <div id="rotate-device-banner" class="hidden" role="status">
+      <span>Best experienced in Landscape — Rotate device for wider view</span>
+      <button id="rotate-dismiss-btn" type="button" aria-label="Dismiss rotate notice">✕</button>
+    </div>
+
+    <!-- =====================================================================
+         MOBILE TOUCH CONTROLS (MULTI-TOUCH VIRTUAL JOYSTICK + ACTION CLUSTER)
          ===================================================================== -->
     <div id="mobile-controls" aria-label="Touch Controls">
-      <div class="touch-cluster left">
-        <button class="touch-btn" id="touch-left" aria-label="Move Left">◀</button>
-        <button class="touch-btn" id="touch-right" aria-label="Move Right">▶</button>
+      <div class="touch-cluster left" id="touch-left-cluster">
+        <div class="touch-joystick" id="touch-joystick" aria-label="Movement Joystick">
+          <div class="touch-joystick-ring"></div>
+          <div class="touch-joystick-knob" id="touch-joystick-knob"></div>
+          <span class="touch-joystick-hint">MOVE / SPRINT</span>
+        </div>
       </div>
-      <div class="touch-cluster right">
-        <button class="touch-btn combat" id="touch-switch" aria-label="Switch Weapon">⚔/🏹</button>
-        <button class="touch-btn combat" id="touch-dodge" aria-label="Dodge Roll">💨</button>
-        <button class="touch-btn combat" id="touch-attack" aria-label="Weapon Attack">⚔</button>
-        <button class="touch-btn interact" id="touch-interact" aria-label="Interact">E</button>
-        <button class="touch-btn jump" id="touch-jump" aria-label="Jump">▲</button>
+      <div class="touch-cluster right" id="touch-right-cluster">
+        <button class="touch-btn combat" id="touch-switch" type="button" aria-label="Switch Weapon or Arrow">
+          <span class="t-ico">↺</span><span class="t-lbl">Mode</span>
+        </button>
+        <button class="touch-btn combat" id="touch-special" type="button" aria-label="Water Pulse Special">
+          <span class="t-ico">🌊</span><span class="t-lbl">Pulse</span>
+        </button>
+        <button class="touch-btn combat" id="touch-bow" type="button" aria-label="Bow Aim and Shoot">
+          <span class="t-ico">🏹</span><span class="t-lbl">Bow</span>
+        </button>
+        <button class="touch-btn combat" id="touch-heavy" type="button" aria-label="Heavy Sword Attack">
+          <span class="t-ico">💥</span><span class="t-lbl">Heavy</span>
+        </button>
+        <button class="touch-btn combat" id="touch-dodge" type="button" aria-label="Dodge Roll">
+          <span class="t-ico">💨</span><span class="t-lbl">Dodge</span>
+        </button>
+        <button class="touch-btn interact" id="touch-interact" type="button" aria-label="Interact">
+          <span class="t-ico">E</span><span class="t-lbl">Use</span>
+        </button>
+        <button class="touch-btn attack-primary" id="touch-attack" type="button" aria-label="Sword Attack">
+          <span class="t-ico">⚔</span><span class="t-lbl">Attack</span>
+        </button>
+        <button class="touch-btn jump" id="touch-jump" type="button" aria-label="Jump">
+          <span class="t-ico">▲</span><span class="t-lbl">Jump</span>
+        </button>
       </div>
     </div>
 
